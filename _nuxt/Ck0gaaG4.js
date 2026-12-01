@@ -1,0 +1,1 @@
+import{G as e,N as t,Y as n}from"#entry";import{t as r}from"./BmP83cE4.js";var i={};function a(r,i){return e(),t(`li`,null,[n(r.$slots,`default`)])}var o=Object.assign(r(i,[[`render`,a]]),{__name:`ProseLi`});export{o as default};
