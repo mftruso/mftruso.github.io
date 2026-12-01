@@ -37,6 +37,8 @@ export default defineNuxtConfig({
   },
 
   gtag: {
+    // Netlify only builds PR previews; keep their traffic out of production analytics
+    enabled: process.env.NETLIFY !== 'true',
     id: 'G-2WDHE48GVM',
   },
 })
