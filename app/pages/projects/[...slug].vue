@@ -11,14 +11,16 @@
           mdi-arrow-left
         </v-icon> Home
       </nuxt-link>
-      <article>
+      <h1 v-if="error">
+        Couldn't load this project. Please try again later.
+      </h1>
+      <h1 v-else-if="!page">
+        Document not found
+      </h1>
+      <article v-else>
         <h1>{{ page.title }}</h1>
         <p>{{ page.description }}</p>
-        <ContentDoc>
-          <template #not-found>
-            <h1>Document not found</h1>
-          </template>
-        </ContentDoc>
+        <ContentRenderer :value="page" />
         <div>
           <v-btn
             v-if="page.link"
@@ -45,8 +47,11 @@
 <script setup>
 const route = useRoute()
 
-const { data: page } = await useAsyncData('get-project', () => {
-  return queryContent(route.path).findOne()
+// Content 3 stores lowercase paths without a trailing slash
+const contentPath = route.path.replace(/\/+$/, '').toLowerCase()
+
+const { data: page, error } = await useAsyncData(`project-${contentPath}`, () => {
+  return queryCollection('projects').path(contentPath).first()
 })
 </script>
 

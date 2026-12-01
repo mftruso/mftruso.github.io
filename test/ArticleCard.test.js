@@ -10,7 +10,7 @@ describe('ArticleCard', () => {
       stubs: {
         NuxtLink: RouterLinkStub
       },
-      propsData: { article: { title: 'Cool Project', description: 'I learned a lot', _path: 'cool', link: 'https://github.com' } }
+      propsData: { article: { title: 'Cool Project', description: 'I learned a lot', path: 'cool', link: 'https://github.com', img: '/images/cool.png', alt: 'Screenshot of Cool Project' } }
     })
   })
 
@@ -20,5 +20,9 @@ describe('ArticleCard', () => {
     const link = wrapper.findComponent('nuxtlink')
     expect(buttons).toHaveLength(2)
     expect(link).toBeTruthy()
+  })
+
+  test('uses the alt text from frontmatter for the image', () => {
+    expect(wrapper.find('v-img').attributes('alt')).toBe('Screenshot of Cool Project')
   })
 })

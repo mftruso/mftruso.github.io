@@ -2,24 +2,26 @@
 
 ## Built With
 
-- [Nuxt 3](https://nuxtjs.com)
-- [Vuetify](https://vuetifyjs.com/en/)
+- [Nuxt 4](https://nuxt.com)
+- [Nuxt Content 3](https://content.nuxt.com)
+- [Vuetify 4](https://vuetifyjs.com/en/)
 
 ## Development
 
+Requires Node 24+. pnpm is pinned in `package.json`; run `corepack enable` once if `pnpm` isn't on your path.
+
 ```bash
 # install dependencies
-$ yarn install
+$ pnpm install
 
 # serve with hot reload at localhost:3000
-$ yarn dev
+$ pnpm dev
 ```
 
 ## Build & Deploy
-Nuxt Content currently [requires](https://content.nuxtjs.org/guide/deploy/static-hosting#client-side-only-rendering) a service worker for a client only site. 
 
-``` 
-yarn build
-# optional
-yarn preview
+The site is a client-only SPA (`ssr: false`) built as static files and deployed to GitHub Pages from `master`.
+
+```bash
+pnpm generate   # output in .output/public
 ```

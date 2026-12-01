@@ -2,42 +2,42 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Personal website (Nuxt 3 + Vuetify 3 + Nuxt Content v2), deployed to GitHub Pages.
+Personal website (Nuxt 4 + Vuetify 4 + Nuxt Content 3), deployed to GitHub Pages.
 
 ## Commands
 
-Package manager is Yarn; Node is pinned to `>=18.12.1 <19` (CI reads this from `package.json`).
+Package manager is pnpm (version pinned via `packageManager` in `package.json`; use `corepack pnpm` if `pnpm` isn't on the path). Node 24+.
 
 ```bash
-yarn install
-yarn dev                 # dev server at localhost:3000
-yarn build               # output in .output/public (dist/ is a local symlink to it)
-yarn preview
-yarn lint                # eslint on .vue files only
-yarn lint:fix
-yarn test                # vitest run (jsdom)
-yarn test test/ArticleCard.test.js   # single test file
-yarn test -u             # update snapshots
+pnpm install             # postinstall runs `nuxt prepare` (generates .nuxt/, needed by eslint.config.mjs)
+pnpm dev                 # dev server at localhost:3000
+pnpm generate            # static build in .output/public (this is what deploys)
+pnpm lint                # eslint (flat config via @nuxt/eslint)
+pnpm lint:fix
+pnpm test                # vitest run
+pnpm test test/ArticleCard.test.js   # single test file
+pnpm test -u             # update snapshots
 ```
+
+Build scripts are blocked by default in pnpm; allowed packages are listed under `allowBuilds` in `pnpm-workspace.yaml`.
 
 ## Architecture
 
-- **Client-only SPA**: `ssr: false` with the Nitro `service-worker` preset. Nuxt Content requires a service worker to query content in a client-only static site (see README), so don't switch to SSR/`generate` without accounting for that.
-- **Content-driven projects**: each file in `content/projects/*.md` is a project. Frontmatter fields used by the UI: `title`, `description`, `createdAt` (sort key, newest first on the home page), `img`, `alt`, `link`.
-  - `pages/index.vue` lists them via `queryContent('/projects')` and renders `components/ArticleCard.vue`.
-  - `pages/projects/[...slug].vue` renders one by `route.path` with `<ContentDoc>`.
-- **Plugins** in `plugins/` are auto-registered by Nuxt (the `plugins: []` in `nuxt.config.js` is unused):
-  - `vuetify.js` creates Vuetify with all components/directives and the custom `mikeTheme` (primary `#601A0D`, accent `#DBA63A`, secondary `#FAF7D4`).
-  - `gtag.js` sets up Google Analytics with router tracking.
-- Global styles: Vuetify + MDI icon CSS + `assets/app.scss`, loaded via `css` in `nuxt.config.js`. Fonts (Nunito, Roboto) via `@nuxtjs/google-fonts`.
-- Static assets (images referenced by content frontmatter) live in `public/images/`.
+- **Client-only SPA on static hosting**: `ssr: false`, built with `nuxt generate`. Nuxt emits `index.html`, `200.html` and `404.html`; GitHub Pages serves `404.html` for deep links like `/projects/emberDays`, and the SPA router takes over.
+- **Content-driven projects**: each file in `content/projects/*.md` is a project, defined as the `projects` collection in `content.config.ts` (zod schema for the frontmatter fields: `createdAt`, `img`, `alt`, `link`; `title`/`description` are built in).
+  - Content 3 prerenders the collection to `/__nuxt_content/projects/sql_dump.txt`, which the browser loads into WASM SQLite to run `queryCollection` queries.
+  - Content 3 **lowercases paths** (`emberDays.md` → `/projects/emberdays`). `app/pages/projects/[...slug].vue` lowercases `route.path` before querying so the older camelCase URLs keep working.
+  - `app/pages/index.vue` lists projects newest first by `createdAt` and renders `app/components/ArticleCard.vue`.
+- **Vuetify** is set up by hand in `app/plugins/vuetify.js` (all components/directives, custom `mikeTheme`: primary `#601A0D`, accent `#DBA63A`, secondary `#FAF7D4`). `eslint-plugin-vuetify`'s `flat/recommended-v4` config flags Vuetify 3 → 4 API changes (grid props, typography classes).
+- Analytics via the `nuxt-gtag` module, fonts (Nunito, Roboto) via `@nuxt/fonts`; both configured in `nuxt.config.ts`.
+- `app/layouts/error.vue` is a leftover Nuxt 2-style file and isn't used as an error page.
 
 ## Testing
 
-Vitest runs with its own `vitest.config.js` (plain Vite + `@vitejs/plugin-vue`, not the Nuxt environment), so Nuxt auto-imports and Vuetify are not available in tests. Components are `shallowMount`ed with `NuxtLink` stubbed by `RouterLinkStub`, and assertions are mostly snapshots in `test/__snapshots__/`. The `@` alias resolves to the repo root.
+Vitest uses `@nuxt/test-utils` (`environment: 'nuxt'`, happy-dom), so the `@`/`~` aliases resolve to `app/`. Components are `shallowMount`ed with `NuxtLink` stubbed by `RouterLinkStub`; Vuetify isn't registered, so `v-*` tags render as plain elements in snapshots (`test/__snapshots__/`).
 
 ## CI / Deploy
 
 - `.github/workflows/ci.yml`: lint + test on non-master pushes and PRs to master.
-- `.github/workflows/deploy.yml`: on push to `master`, lint + test + `yarn build`, then publishes `.output/public` to the `gh-pages` branch.
+- `.github/workflows/deploy.yml`: on push to `master`, lint + test + `pnpm generate`, then publishes `.output/public` to the `gh-pages` branch.
 - Dependabot opens dependency bump PRs.
