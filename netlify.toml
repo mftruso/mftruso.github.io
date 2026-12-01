@@ -1,0 +1,8 @@
+# Netlify is used for PR deploy previews only; production is GitHub Pages (see .github/workflows/deploy.yml).
+# Nuxt detects Netlify and uses the netlify-static preset, which writes to dist/ (not .output/public).
+[build]
+  command = "pnpm generate"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
