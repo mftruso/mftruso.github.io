@@ -39,5 +39,5 @@ Vitest uses `@nuxt/test-utils` (`environment: 'nuxt'`, happy-dom), so the `@`/`~
 ## CI / Deploy
 
 - `.github/workflows/ci.yml`: lint + test on non-master pushes and PRs to master.
-- `.github/workflows/deploy.yml`: on push to `master`, lint + test + `pnpm generate`, then publishes `.output/public` to the `gh-pages` branch.
+- `.github/workflows/deploy.yml`: on push to `master` (or manual run), a read-only `build` job runs lint + test + `pnpm generate` and uploads `.output/public` as a Pages artifact; a separate `deploy` job (only `pages: write` + `id-token: write`) publishes it with `actions/deploy-pages`. The repo's Pages source must be set to "GitHub Actions"; there is no `gh-pages` branch involved.
 - Dependabot opens dependency bump PRs.
