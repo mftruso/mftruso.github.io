@@ -1,9 +1,6 @@
 <template>
   <article>
-    <v-card
-      class="mx-auto"
-      max-width="400"
-    >
+    <v-card>
       <NuxtLink :to="`${article.path}`">
         <v-img
           :src="article.img"

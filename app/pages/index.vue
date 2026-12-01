@@ -36,7 +36,7 @@
               v-for="article of data"
               :key="article.slug"
               cols="12"
-              md="4"
+              lg="4"
             >
               <ArticleCard :article="article" />
             </v-col>
