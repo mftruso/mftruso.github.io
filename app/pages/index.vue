@@ -34,7 +34,7 @@
           <v-row>
             <v-col
               v-for="article of data"
-              :key="article.slug"
+              :key="article.path"
               cols="12"
               lg="4"
             >

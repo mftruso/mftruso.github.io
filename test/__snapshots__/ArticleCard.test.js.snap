@@ -3,7 +3,7 @@
 exports[`ArticleCard > Matches Snapshot 1`] = `
 "<article>
   <v-card><a href="/cool">
-      <v-img class="align-end" cover="" style="height: 200px;"></v-img>
+      <v-img src="/images/cool.png" alt="Screenshot of Cool Project" class="align-end" cover="" style="height: 200px;"></v-img>
       <v-card-title class="text--primary">Cool Project</v-card-title>
     </a>
     <v-card-text>
