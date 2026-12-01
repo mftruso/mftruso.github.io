@@ -11,14 +11,13 @@
           mdi-arrow-left
         </v-icon> Home
       </nuxt-link>
-      <article>
+      <h1 v-if="!page">
+        Document not found
+      </h1>
+      <article v-else>
         <h1>{{ page.title }}</h1>
         <p>{{ page.description }}</p>
-        <ContentDoc>
-          <template #not-found>
-            <h1>Document not found</h1>
-          </template>
-        </ContentDoc>
+        <ContentRenderer :value="page" />
         <div>
           <v-btn
             v-if="page.link"
@@ -45,8 +44,8 @@
 <script setup>
 const route = useRoute()
 
-const { data: page } = await useAsyncData('get-project', () => {
-  return queryContent(route.path).findOne()
+const { data: page } = await useAsyncData(`project-${route.path}`, () => {
+  return queryCollection('projects').path(route.path.toLowerCase()).first()
 })
 </script>
 

@@ -4,7 +4,7 @@
       class="mx-auto"
       max-width="400"
     >
-      <NuxtLink :to="`${article._path}`">
+      <NuxtLink :to="`${article.path}`">
         <v-img
           :src="article.img"
           :alt="article.img"
@@ -22,7 +22,7 @@
       <v-card-actions>
         <v-btn
           color="primary"
-          :to="`${article._path}`"
+          :to="`${article.path}`"
           variant="text"
         >
           Details

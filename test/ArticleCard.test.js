@@ -10,7 +10,7 @@ describe('ArticleCard', () => {
       stubs: {
         NuxtLink: RouterLinkStub
       },
-      propsData: { article: { title: 'Cool Project', description: 'I learned a lot', _path: 'cool', link: 'https://github.com' } }
+      propsData: { article: { title: 'Cool Project', description: 'I learned a lot', path: 'cool', link: 'https://github.com' } }
     })
   })
 

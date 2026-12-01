@@ -90,3 +90,9 @@ sw.*
 
 # Vim swap files
 *.swp
+
+# Nuxt Content local database
+.data
+
+# Old Yarn state
+.yarn
